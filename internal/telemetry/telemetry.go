@@ -250,7 +250,7 @@ func (e LogEvents) Add(ctx context.Context, record slog.Record) context.Context 
 // application's logs.
 var frameworkFields = map[string]bool{
 	"action": true, "asset": true, "attachments": true, "attempt": true, "batch": true, "callback": true,
-	"channel": true, "channels": true, "dialect": true, "duration_ms": true, "error": true, "event": true,
+	"channel": true, "channels": true, "connection": true, "dialect": true, "duration_ms": true, "error": true, "event": true,
 	"exit_code": true, "id": true, "job": true, "key": true, "location": true, "mailable": true,
 	"mailer": true, "method": true, "path": true, "program": true, "queue": true, "reason": true,
 	"route": true, "sender": true, "socket": true, "socket_id": true, "spans": true, "sql": true,

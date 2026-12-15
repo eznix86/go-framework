@@ -2439,6 +2439,44 @@ func TestPreparedStatementsInATransactionReachTheListener(t *testing.T) {
 	}
 }
 
+func TestQueryLogCarriesTheConnectionName(t *testing.T) {
+	tests := []struct {
+		name string
+		want string
+	}{
+		{"named", `connection=reports`},
+		{"unnamed", ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var logs strings.Builder
+			cfg := db.Config{
+				URL:    "sqlite::memory:",
+				Logger: slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug})),
+			}
+			if tt.want != "" {
+				cfg.Name = "reports"
+			}
+			conn, err := db.Open(cfg, drivers...)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { _ = conn.Close() })
+			ctx := conn.Context(t.Context())
+
+			if _, err := db.From(ctx).ExecContext(ctx, "select 1"); err != nil {
+				t.Fatal(err)
+			}
+			if tt.want == "" && strings.Contains(logs.String(), "connection=") {
+				t.Errorf("the logger logged %s for an unnamed connection, want no connection", logs.String())
+			}
+			if !strings.Contains(logs.String(), tt.want) {
+				t.Errorf("the logger logged %s, want %q", logs.String(), tt.want)
+			}
+		})
+	}
+}
+
 func TestCanceledQueryContextReportsTheCancellation(t *testing.T) {
 	var mu sync.Mutex
 	var executed []string
